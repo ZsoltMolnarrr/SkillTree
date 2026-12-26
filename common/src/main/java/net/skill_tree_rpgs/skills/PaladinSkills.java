@@ -442,7 +442,7 @@ public class PaladinSkills {
     private static Skills.Entry paladin_tier_2_passive_1() {
         var id = Identifier.of(NAMESPACE, "paladin_tier_2_passive_1");
         var title = "Conviction";
-        var description = "Upon rolling, you have {trigger_chance} chance to reset the cooldown of Blessed Strikes and Flash Heal.";
+        var description = "Upon rolling, reset the cooldown of Blessed Strikes and Flash Heal.";
 
         var spell = SpellBuilder.createSpellPassive();
         spell.school = SpellSchools.HEALING;
@@ -451,7 +451,6 @@ public class PaladinSkills {
         spell.target.type = Spell.Target.Type.FROM_TRIGGER;
 
         var trigger = SpellBuilder.Triggers.roll();
-        trigger.chance = 0.5F;
         spell.passive.triggers = List.of(trigger);
 
         // Resets both tier 2 book spells — the retribution and the protection pick alike
@@ -466,6 +465,9 @@ public class PaladinSkills {
         impact.sound = new Sound(SpellEngineSounds.SPELL_COOLDOWN_IMPACT.id());
         var flashHealReset = SpellBuilder.Impacts.resetCooldownActive(FLASH_HEAL);
         spell.impacts = List.of(impact, flashHealReset);
+
+        // Guaranteed reset; the cooldown stops multi-roll chains
+        SpellBuilder.Cost.cooldown(spell, 10F);
 
         return new Skills.Entry(id, spell, title, description, EnumSet.of(Skills.Category.PALADIN));
     }

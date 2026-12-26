@@ -101,7 +101,7 @@ public class ArcherSkills {
     private static Skills.Entry archer_tier_2_spell_2_modifier_1() {
         var id = Identifier.of(NAMESPACE, "archer_tier_2_spell_2_modifier_1");
         var title = "Nettle Sprouts";
-        var description = "Entangling Roots has {impact_chance} chance to apply stacking poison, lasting {effect_duration} sec.";
+        var description = "Entangling Roots applies stacking poison, lasting {effect_duration} sec.";
         var spell = SpellBuilder.createSpellModifier();
         spell.school = ExternalSpellSchools.PHYSICAL_RANGED;
 
@@ -109,7 +109,6 @@ public class ArcherSkills {
         modifier.spell_pattern = ENTANGLING_ROOTS;
 
         var impact = SpellBuilder.Impacts.effectAdd(StatusEffects.POISON.getIdAsString(), 5, 1, 1);
-        impact.chance = 0.5F;
         impact.action.status_effect.amplifier_cap_power_multiplier = 0.2F;
         impact.visuals = SkillsCommon.poisonImpactParticles();
 
@@ -312,17 +311,26 @@ public class ArcherSkills {
     private static Skills.Entry archer_tier_4_spell_2_modifier_1() {
         var id = Identifier.of(NAMESPACE, "archer_tier_4_spell_2_modifier_1");
         var title = "Conjured Arrow";
-        var description = "Magic Arrow has {trigger_chance} chance to reset its own cooldown.";
-        var spell = SkillsCommon.createModifierAlikePassiveSpell();
+        var description = "Magic Arrow hits reduce its own remaining cooldown by 1 sec.";
+        var spell = SpellBuilder.createSpellModifier();
         spell.school = ExternalSpellSchools.PHYSICAL_RANGED;
 
-        var trigger = SpellBuilder.Triggers.specificSpellCast(MAGIC_ARROW);
-        trigger.chance = 0.4F;
-        spell.passive.triggers = List.of(trigger);
+        // True modifier (like Wave after Wave): appended to Magic Arrow's impacts, so it runs once
+        // per enemy pierced. duration_add is in TICKS (-20 = -1 sec).
+        var shave = new Spell.Impact();
+        shave.action = new Spell.Impact.Action();
+        shave.action.type = Spell.Impact.Action.Type.COOLDOWN;
+        shave.action.apply_to_caster = true;
+        shave.action.cooldown = new Spell.Impact.Action.Cooldown();
+        shave.action.cooldown.actives = new Spell.Impact.Action.Cooldown.Modify();
+        shave.action.cooldown.actives.id = MAGIC_ARROW;
+        shave.action.cooldown.actives.duration_add = -20F;
 
-        var impact = SpellBuilder.Impacts.resetCooldownActive(MAGIC_ARROW);
-        impact.action.apply_to_caster = true;
-        spell.impacts = List.of(impact);
+        var modifier = new Spell.Modifier();
+        modifier.spell_pattern = MAGIC_ARROW;
+        modifier.mutate_impacts = Spell.Modifier.ImpactListModifier.APPEND;
+        modifier.impacts = List.of(shave);
+        spell.modifiers = List.of(modifier);
 
         return new Skills.Entry(id, spell, title, description, EnumSet.of(Skills.Category.ARCHER));
     }
@@ -441,7 +449,7 @@ public class ArcherSkills {
     private static Skills.Entry archer_tier_2_passive_2() {
         var id = Identifier.of(NAMESPACE, "archer_tier_2_passive_2");
         var title = "Tactical Maneuver";
-        var description = "Rolling has {trigger_chance} chance to increase your roll recharge speed by " + TooltipTokens.effect(SkillEffects.TACTICAL_MANEUVER.id) + ", for {effect_duration} sec.";
+        var description = "Rolling increases your roll recharge speed by " + TooltipTokens.effect(SkillEffects.TACTICAL_MANEUVER.id) + ", for {effect_duration} sec.";
         var effect = SkillEffects.TACTICAL_MANEUVER;
 
         var spell = SpellBuilder.createSpellPassive();
@@ -458,7 +466,6 @@ public class ArcherSkills {
         );
 
         var trigger = SpellBuilder.Triggers.roll();
-        trigger.chance = 0.5F;
         spell.passive.triggers = List.of(trigger);
 
         var impact = SpellBuilder.Impacts.effectSet(effect.id.toString(), 4, 0);
@@ -470,7 +477,7 @@ public class ArcherSkills {
         impact.sound = new Sound(SkillSounds.archer_maneuver_activate.id());
         spell.impacts = List.of(impact);
 
-        SpellBuilder.Cost.cooldown(spell, 10F);
+        SpellBuilder.Cost.cooldown(spell, 15F);
 
         return new Skills.Entry(id, spell, title, description, EnumSet.of(Skills.Category.ARCHER));
     }

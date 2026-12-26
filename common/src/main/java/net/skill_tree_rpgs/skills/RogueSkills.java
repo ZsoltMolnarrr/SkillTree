@@ -447,7 +447,7 @@ public class RogueSkills {
         var id = Identifier.of(NAMESPACE, "rogue_tier_2_passive_2");
         var effect = SkillEffects.OPPORTUNIST;
         var title = effect.title;
-        var description = "Upon rolling, you have {trigger_chance_1} chance for your next melee attack within 5 sec to be a guaranteed critical strike.";
+        var description = "Upon rolling, your next melee attack within 5 sec is a guaranteed critical strike.";
 
         var spell = SpellBuilder.createSpellPassive();
         spell.school = ExternalSpellSchools.PHYSICAL_MELEE;
@@ -456,7 +456,6 @@ public class RogueSkills {
         spell.target.type = Spell.Target.Type.FROM_TRIGGER;
 
         var trigger = SpellBuilder.Triggers.roll();
-        trigger.chance = 0.5F;
         spell.passive.triggers = List.of(trigger);
 
         spell.release.visuals = Fx.Visuals.of(
@@ -472,7 +471,7 @@ public class RogueSkills {
 
         spell.impacts = List.of();
 
-        SpellBuilder.Cost.cooldown(spell, 10F);
+        SpellBuilder.Cost.cooldown(spell, 15F);
 
         return new Skills.Entry(id, spell, title, description, EnumSet.of(Skills.Category.ROGUE));
     }
@@ -555,7 +554,7 @@ public class RogueSkills {
         spell.target.type = Spell.Target.Type.FROM_TRIGGER;
 
         var trigger = SpellBuilder.Triggers.evade();
-        trigger.chance = 0.25F;
+        trigger.chance = 0.5F;
         trigger.target_override = Spell.Trigger.TargetSelector.CASTER;
         spell.passive.triggers = List.of(trigger);
 
