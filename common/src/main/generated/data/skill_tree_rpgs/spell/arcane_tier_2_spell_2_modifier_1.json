@@ -2,73 +2,25 @@
   "school": "spell_power:arcane",
   "range": 0.0,
   "tier": 1,
-  "tooltip": {
-    "show_activation": false
-  },
-  "type": "PASSIVE",
-  "passive": {
-    "triggers": [
-      {
-        "target_override": "CASTER",
-        "type": "SPELL_IMPACT_SPECIFIC",
-        "cap_per_tick": 1,
-        "chance": 0.25,
-        "chance_batching": true,
-        "spell": {
-          "id": "wizards:arcane_explosion"
-        },
-        "impact": {
-          "impact_type": "DAMAGE"
-        }
-      }
-    ]
-  },
-  "release": {
-    "visuals": {
-      "particles": [
+  "type": "MODIFIER",
+  "modifiers": [
+    {
+      "spell_pattern": "wizards:arcane_explosion",
+      "mutate_impacts": "APPEND",
+      "impacts": [
         {
-          "id": "spell_engine:sign_cast",
-          "appearance": {
-            "color": 4284940287,
-            "scale": 0.8,
-            "attachment": "POSITION"
-          },
-          "batch": {
-            "count": 1.0,
-            "shape": "LINE_VERTICAL",
-            "anchor": "ENTITY",
-            "vertical_origin": 0.0,
-            "min_speed": 0.8,
-            "max_speed": 0.8
+          "action": {
+            "type": "COOLDOWN",
+            "apply_to_caster": true,
+            "cooldown": {
+              "actives": {
+                "id": "wizards:arcane_explosion",
+                "duration_multiplier": 0.9
+              }
+            }
           }
         }
       ]
-    },
-    "sound": {
-      "id": "spell_engine:signal_spell_crit"
     }
-  },
-  "target": {
-    "type": "FROM_TRIGGER"
-  },
-  "impacts": [
-    {
-      "action": {
-        "type": "COOLDOWN",
-        "apply_to_caster": true,
-        "cooldown": {
-          "actives": {
-            "id": "wizards:arcane_explosion",
-            "duration_multiplier": 0.0
-          }
-        }
-      }
-    }
-  ],
-  "cost": {
-    "durability": 0,
-    "cooldown": {
-      "duration": 10.0
-    }
-  }
+  ]
 }

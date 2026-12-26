@@ -7,7 +7,6 @@
     "triggers": [
       {
         "type": "SPELL_IMPACT_SPECIFIC",
-        "chance": 0.5,
         "spell": {
           "school": "fire",
           "type": "ACTIVE"
@@ -27,9 +26,9 @@
         "type": "STATUS_EFFECT",
         "status_effect": {
           "effect_id": "skill_tree_rpgs:fire_vulnerability",
-          "duration": 8.0,
+          "duration": 5.0,
           "amplifier": 1,
-          "amplifier_cap": 4,
+          "amplifier_cap": 7,
           "apply_mode": "ADD"
         }
       },
@@ -68,6 +67,9 @@
     }
   ],
   "cost": {
-    "durability": 0
+    "durability": 0,
+    "cooldown": {
+      "duration": 0.5
+    }
   }
 }

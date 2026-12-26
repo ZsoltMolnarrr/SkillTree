@@ -466,7 +466,7 @@ public class PriestSkills {
         var id = Identifier.fromNamespaceAndPath(NAMESPACE, "priest_tier_1_passive_2");
         var effect = SkillEffects.INCANTER_CADENCE;
         var title = "Incanters' Cadence";
-        var description = "Spell hits have {trigger_chance} chance to increase spell haste by " + TooltipTokens.effect(SkillEffects.INCANTER_CADENCE.id) + ", stacking up to {effect_amplifier_cap} times, lasting {effect_duration} sec.";
+        var description = "Spell hits increase spell haste by " + TooltipTokens.effect(SkillEffects.INCANTER_CADENCE.id) + ", stacking up to {effect_amplifier_cap} times, lasting {effect_duration} sec.";
 
         var spell = SpellBuilder.createSpellPassive();
         spell.school = SpellSchools.HEALING;
@@ -474,11 +474,11 @@ public class PriestSkills {
 
         spell.target.type = Spell.Target.Type.FROM_TRIGGER;
 
-        var trigger = SpellBuilder.Triggers.activeSpellHit(0.5F, null);
+        var trigger = SpellBuilder.Triggers.activeSpellHit(1F, null);
         trigger.target_override = Spell.Trigger.TargetSelector.CASTER;
         spell.passive.triggers = List.of(trigger);
 
-        var impact = SpellBuilder.Impacts.effectAdd(effect.id.toString(), 8, 1, 2);
+        var impact = SpellBuilder.Impacts.effectAdd(effect.id.toString(), 5, 1, 2);
         impact.visuals = Fx.Visuals.of(
                 ParticleGroupBuilder.magic(SpellEngineParticles.magic_arcane, ParticleGroup.Motion.DECELERATE)
                         .color(SkillsCommon.HOLY_COLOR)
@@ -523,13 +523,12 @@ public class PriestSkills {
         var id = Identifier.fromNamespaceAndPath(NAMESPACE, "priest_tier_2_passive_2");
         var effect = SkillEffects.DIVINE_FAVOR;
         var title = effect.title;
-        var description = "Upon rolling, you have {trigger_chance_1} chance to guarantee critical strike for your next spell cast.";
+        var description = "Upon rolling, your next spell cast is a guaranteed critical strike.";
         var spell = SpellBuilder.createSpellPassive();
         spell.school = SpellSchools.HEALING;
         spell.range = 0;
 
         var trigger = SpellBuilder.Triggers.roll();
-        trigger.chance = 0.25F;
         spell.passive.triggers = List.of(trigger);
 
         spell.release.visuals = Fx.Visuals.of(
@@ -548,7 +547,7 @@ public class PriestSkills {
         SpellBuilder.Deliver.stash(spell, effect.id.toString(), cooldownDuration, stashTriggers);
         spell.deliver.stash_effect.consumed_next_tick = true;
 
-        SpellBuilder.Cost.cooldown(spell, 15F);
+        SpellBuilder.Cost.cooldown(spell, 20F);
 
         return new Skills.Entry(id, spell, title, description, EnumSet.of(Skills.Category.PRIEST));
     }

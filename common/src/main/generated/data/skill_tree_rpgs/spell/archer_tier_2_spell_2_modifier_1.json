@@ -9,7 +9,6 @@
       "mutate_impacts": "APPEND",
       "impacts": [
         {
-          "chance": 0.5,
           "action": {
             "type": "STATUS_EFFECT",
             "status_effect": {

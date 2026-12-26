@@ -357,7 +357,7 @@ public class FrostSkills {
         var id = Identifier.fromNamespaceAndPath(NAMESPACE, "frost_tier_1_passive_1");
         var effect = SkillEffects.FROST_VULNERABILITY;
         var title = "Winter's Chill";
-        var description = "Frost spell impacts have {trigger_chance} chance to apply Winter's Chill effect."
+        var description = "Frost spell impacts apply Winter's Chill effect."
                 + " Increasing damage taken from frost spell critical strikes by "
                 + Skills.bakedPercent(SkillEffects.FROST_VULNERABILITY_MULTIPLIER)
                 + ", stacking up to {effect_amplifier_cap} times, lasting {effect_duration} sec.";
@@ -366,10 +366,10 @@ public class FrostSkills {
         spell.range = 0;
         spell.target.type = Spell.Target.Type.FROM_TRIGGER;
 
-        var trigger = SpellBuilder.Triggers.activeSpellHit(0.5F, "frost");
+        var trigger = SpellBuilder.Triggers.activeSpellHit(1F, "frost");
         spell.passive.triggers = List.of(trigger);
 
-        var impact = SpellBuilder.Impacts.effectAdd(effect.id.toString(), 8, 1, 4);
+        var impact = SpellBuilder.Impacts.effectAdd(effect.id.toString(), 8, 1, 2);
         impact.visuals = Fx.Visuals.of(
                 ParticleGroupBuilder.of(SpellEngineParticles.snowflake)
                         .batch(b -> b.shape(ParticleGroup.Shape.PIPE).widthFactor(2F).count(25).speed(0.1F, 0.3F))
@@ -466,7 +466,7 @@ public class FrostSkills {
     private static Skills.Entry frost_tier_2_passive_2() {
         var id = Identifier.fromNamespaceAndPath(NAMESPACE, "frost_tier_2_passive_2");
         var title = "Arctic Reflex";
-        var description = "Upon rolling, you have {trigger_chance_1} chance to instantly cast a spell, within the next {stash_duration} sec.";
+        var description = "Upon rolling, your next spell within {stash_duration} sec is cast instantly.";
         var effect = SkillEffects.ARCTIC_REFLEX;
         var duration = 5F;
 
@@ -486,7 +486,6 @@ public class FrostSkills {
         );
 
         var trigger = SpellBuilder.Triggers.roll();
-        trigger.chance = 0.25F;
         spell.passive.triggers = List.of(trigger);
 
         var stashTrigger = SpellBuilder.Triggers.specificSpellCast(FROST_SPELL_TAG);
@@ -494,7 +493,7 @@ public class FrostSkills {
 
         // No impacts, stash will just be consumed
 
-        SpellBuilder.Cost.cooldown(spell, duration * 2);
+        SpellBuilder.Cost.cooldown(spell, 20F);
 
         return new Skills.Entry(id, spell, title, description, EnumSet.of(Skills.Category.FROST));
     }
@@ -511,7 +510,7 @@ public class FrostSkills {
         spell.target.type = Spell.Target.Type.FROM_TRIGGER;
 
         var trigger = SpellBuilder.Triggers.damageTaken();
-        trigger.chance = 0.1F;
+        trigger.chance = 0.2F;
         trigger.target_override = Spell.Trigger.TargetSelector.CASTER;
         spell.passive.triggers = List.of(trigger);
 

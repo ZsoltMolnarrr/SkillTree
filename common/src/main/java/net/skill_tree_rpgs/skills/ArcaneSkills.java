@@ -223,33 +223,27 @@ public class ArcaneSkills {
     private static Skills.Entry arcane_tier_2_spell_2_modifier_1() {
         var id = Identifier.fromNamespaceAndPath(NAMESPACE, "arcane_tier_2_spell_2_modifier_1");
         var title = "Echoing Blast";
-        var description = "Arcane Explosion hits have {trigger_chance} chance to reset its cooldown.";
-        var spell = SkillsCommon.createModifierAlikePassiveSpell();
+        var description = "Arcane Explosion hits reduce its remaining cooldown by 10%%.";
+        var spell = SpellBuilder.createSpellModifier();
         spell.school = SpellSchools.ARCANE;
-        spell.range = 0;
 
-        spell.target.type = Spell.Target.Type.FROM_TRIGGER;
+        // True modifier (like Wave after Wave): a cooldown impact appended to Arcane Explosion runs
+        // once per enemy struck. Each one multiplies the REMAINING cooldown by 0.9, so it compounds
+        // with crowd size (1 enemy: -10%, 5 enemies: ~-41%).
+        var shave = new Spell.Impact();
+        shave.action = new Spell.Impact.Action();
+        shave.action.type = Spell.Impact.Action.Type.COOLDOWN;
+        shave.action.apply_to_caster = true;
+        shave.action.cooldown = new Spell.Impact.Action.Cooldown();
+        shave.action.cooldown.actives = new Spell.Impact.Action.Cooldown.Modify();
+        shave.action.cooldown.actives.id = ARCANE_EXPLOSION;
+        shave.action.cooldown.actives.duration_multiplier = 0.9F;
 
-        var trigger = SpellBuilder.Triggers.specificSpellHit(ARCANE_EXPLOSION);
-        trigger.chance = 0.25F;
-        trigger.cap_per_tick = 1;
-        // One shared roll per cast, not one per enemy struck — so multi-hit AoE doesn't inflate the
-        // effective reset chance above the advertised value (e.g. 25% vs ~76% against 5 targets).
-        trigger.chance_batching = true;
-        trigger.target_override = Spell.Trigger.TargetSelector.CASTER;
-        spell.passive.triggers = List.of(trigger);
-
-        spell.release.visuals = Fx.Visuals.of(
-                SpellBuilder.Particles.popUpSign(SpellEngineParticles.sign_cast.id(), Color.ARCANE)
-        );
-        spell.release.sound = new Sound(SpellEngineSounds.SIGNAL_SPELL_CRIT.id());
-
-        var reset = SpellBuilder.Impacts.resetCooldownActive(ARCANE_EXPLOSION);
-        reset.action.apply_to_caster = true;
-        spell.impacts = List.of(reset);
-
-        // Internal cooldown matching the base spell's, so one cast can grant at most one reset.
-        SpellBuilder.Cost.cooldown(spell, ARCANE_EXPLOSION_COOLDOWN);
+        var modifier = new Spell.Modifier();
+        modifier.spell_pattern = ARCANE_EXPLOSION;
+        modifier.mutate_impacts = Spell.Modifier.ImpactListModifier.APPEND;
+        modifier.impacts = List.of(shave);
+        spell.modifiers = List.of(modifier);
 
         return new Skills.Entry(id, spell, title, description, EnumSet.of(Skills.Category.ARCANE));
     }
@@ -512,7 +506,7 @@ public class ArcaneSkills {
     private static Skills.Entry arcane_tier_3_passive_1() {
         var id = Identifier.fromNamespaceAndPath(NAMESPACE, "arcane_tier_3_passive_1");
         var title = "Presence of Mind";
-        var description = "Blink and Evocation have {trigger_chance_1} chance, to turn your next spell cast instant, within the next {stash_duration} sec.";
+        var description = "Blink and Evocation turn your next spell cast instant, within the next {stash_duration} sec.";
 
         var spell = SpellBuilder.createSpellPassive();
         spell.school = SpellSchools.ARCANE;
@@ -531,20 +525,15 @@ public class ArcaneSkills {
                         .batch(b -> b.shape(ParticleGroup.Shape.PIPE).widthFactor(2F).count(15).speed(0.1F, 0.3F).verticalOrigin(Batches.FEET))
         );
 
-        // Either cast can prime the instant. Two triggers means SpellTooltip indexes the chance
-        // token, so the description reads {trigger_chance_1} — the plain {trigger_chance} is only
-        // emitted for single-trigger spells and would be left unresolved here. Both are equal.
-        var chance = 0.5F;
+        // Either cast primes the instant (guaranteed; the cooldown is the limiter).
         var blinkTrigger = SpellBuilder.Triggers.specificSpellCast(ARCANE_BLINK);
-        blinkTrigger.chance = chance;
         var evocationTrigger = SpellBuilder.Triggers.specificSpellCast(ARCANE_EVOCATION);
-        evocationTrigger.chance = chance;
         spell.passive.triggers = List.of(blinkTrigger, evocationTrigger);
 
         var stashTrigger = SpellBuilder.Triggers.specificSpellCast(ARCANE_SPELL_TAG);
         SpellBuilder.Deliver.stash(spell, effect.id.toString(), duration, stashTrigger);
 
-        SpellBuilder.Cost.cooldown(spell, 15F);
+        SpellBuilder.Cost.cooldown(spell, 20F);
 
         return new Skills.Entry(id, spell, title, description, EnumSet.of(Skills.Category.ARCANE));
     }

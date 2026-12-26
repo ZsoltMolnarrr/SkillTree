@@ -124,7 +124,7 @@
           "effect_id": "skill_tree_rpgs:fire_vulnerability",
           "duration": 8.0,
           "amplifier": 1,
-          "amplifier_cap": 4,
+          "amplifier_cap": 7,
           "apply_mode": "ADD"
         }
       }
