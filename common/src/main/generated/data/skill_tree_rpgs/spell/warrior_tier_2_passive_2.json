@@ -7,8 +7,7 @@
     "triggers": [
       {
         "target_override": "CASTER",
-        "type": "ROLL",
-        "chance": 0.5
+        "type": "ROLL"
       }
     ]
   },
@@ -78,7 +77,7 @@
   "cost": {
     "durability": 0,
     "cooldown": {
-      "duration": 5.0
+      "duration": 10.0
     }
   }
 }
