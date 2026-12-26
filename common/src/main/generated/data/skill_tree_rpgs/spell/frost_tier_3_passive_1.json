@@ -8,7 +8,7 @@
       {
         "target_override": "CASTER",
         "type": "DAMAGE_TAKEN",
-        "chance": 0.1
+        "chance": 0.2
       }
     ]
   },
