@@ -1,3 +1,23 @@
+# 1.7.0+1.20.1
+
+Reworked unreliable chance-based skills into consistent ones (community suggestion):
+- Presence of Mind, Arctic Reflex, Divine Favor: always trigger, 20 sec cooldown
+- Second Wind: always triggers, 10 sec cooldown
+- Opportunist, Tactical Maneuver: always trigger, 15 sec cooldown
+- Conviction: always triggers, 10 sec cooldown (no more chaining with multiple rolls)
+- Eruption: taking damage builds stacks, erupting at 3 stacks; 50% more damage, 8 sec cooldown
+- Scorching Flames: always applies, 3% per stack up to 8 stacks, 5 sec duration (0.5 sec cooldown)
+- Winter's Chill: always applies, up to 3 stacks
+- Incanters' Cadence: always triggers, 5 sec duration
+- Echoing Blast: hits reduce Arcane Explosion's remaining cooldown by 10%
+- Conjured Arrow: hits reduce Magic Arrow's remaining cooldown by 1 sec
+- Nettle Sprouts: always applies poison
+- Preparation: proc chance increased to 50% (from 25%)
+- Cold Snap: proc chance increased to 20% (from 10%)
+- Flame Trap: Fire Vulnerability now matches Scorching Flames (3% per stack, up to 8 stacks)
+
+Thanks to Afterlyte for the comprehensive list of balancing suggestions!
+
 # 1.6.2+1.20.1
 
 - Fix random crash at launch on Forge (race with Pufferfish's Skills during mod construction)

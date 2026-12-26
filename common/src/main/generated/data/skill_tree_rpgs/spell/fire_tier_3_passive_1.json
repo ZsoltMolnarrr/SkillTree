@@ -1,17 +1,83 @@
 {
   "school": "spell_power:fire",
-  "range": 5.0,
+  "range": 0.0,
   "tier": 1,
   "type": "PASSIVE",
   "passive": {
     "triggers": [
       {
+        "target_override": "CASTER",
         "type": "DAMAGE_TAKEN",
-        "chance": 0.5
+        "stage": "PRE"
       }
     ]
   },
-  "release": {
+  "target": {
+    "type": "FROM_TRIGGER"
+  },
+  "deliver": {
+    "type": "STASH_EFFECT",
+    "stash_effect": {
+      "id": "skill_tree_rpgs:eruption_build_up",
+      "amplifier": 2,
+      "stacking": true,
+      "triggers": [
+        {
+          "target_override": "CASTER",
+          "type": "DAMAGE_TAKEN"
+        }
+      ],
+      "consume": 3
+    }
+  },
+  "impacts": [
+    {
+      "action": {
+        "type": "DAMAGE",
+        "allow_on_center_target": false,
+        "damage": {
+          "spell_power_coefficient": 0.75,
+          "knockback": 1.2
+        }
+      },
+      "visuals": {
+        "particles": [
+          {
+            "id": "spell_engine:flame_medium_b",
+            "appearance": {},
+            "batch": {
+              "count": 25.0,
+              "shape": "SPHERE",
+              "anchor": "ENTITY",
+              "min_speed": 0.15,
+              "max_speed": 0.2
+            }
+          }
+        ]
+      },
+      "sound": {
+        "id": "spell_engine:generic_fire_impact_2"
+      }
+    },
+    {
+      "action": {
+        "type": "COOLDOWN",
+        "apply_to_caster": true,
+        "cooldown": {
+          "passives": {
+            "id": "skill_tree_rpgs:fire_tier_3_passive_1",
+            "duration_add": 160.0
+          }
+        }
+      }
+    }
+  ],
+  "area_impact": {
+    "execute_action_type": "DAMAGE",
+    "radius": 5.0,
+    "area": {
+      "distance_dropoff": "SQUARED"
+    },
     "visuals": {
       "particles": [
         {
@@ -68,45 +134,7 @@
       "id": "wizards:fire_meteor_impact"
     }
   },
-  "target": {
-    "type": "AREA",
-    "area": {
-      "distance_dropoff": "SQUARED"
-    }
-  },
-  "impacts": [
-    {
-      "action": {
-        "type": "DAMAGE",
-        "damage": {
-          "spell_power_coefficient": 0.5,
-          "knockback": 1.2
-        }
-      },
-      "visuals": {
-        "particles": [
-          {
-            "id": "spell_engine:flame_medium_b",
-            "appearance": {},
-            "batch": {
-              "count": 25.0,
-              "shape": "SPHERE",
-              "anchor": "ENTITY",
-              "min_speed": 0.15,
-              "max_speed": 0.2
-            }
-          }
-        ]
-      },
-      "sound": {
-        "id": "spell_engine:generic_fire_impact_2"
-      }
-    }
-  ],
   "cost": {
-    "durability": 0,
-    "cooldown": {
-      "duration": 5.0
-    }
+    "durability": 0
   }
 }

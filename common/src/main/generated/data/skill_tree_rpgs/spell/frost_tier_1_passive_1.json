@@ -7,7 +7,6 @@
     "triggers": [
       {
         "type": "SPELL_IMPACT_SPECIFIC",
-        "chance": 0.5,
         "spell": {
           "school": "frost",
           "type": "ACTIVE"
@@ -29,7 +28,7 @@
           "effect_id": "skill_tree_rpgs:frost_vulnerability",
           "duration": 8.0,
           "amplifier": 1,
-          "amplifier_cap": 4,
+          "amplifier_cap": 2,
           "apply_mode": "ADD"
         }
       },

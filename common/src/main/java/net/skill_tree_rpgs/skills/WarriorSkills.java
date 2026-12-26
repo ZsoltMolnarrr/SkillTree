@@ -542,7 +542,7 @@ public class WarriorSkills {
     private static Skills.Entry warrior_tier_2_passive_2() {
         var id = new Identifier(NAMESPACE, "warrior_tier_2_passive_2");
         var title = "Second Wind";
-        var description = "Upon rolling, you have {trigger_chance} chance to restore 10%% of your total health.";
+        var description = "Upon rolling, restore 10%% of your total health.";
 
         var spell = SpellBuilder.createSpellPassive();
         spell.school = ExternalSpellSchools.HEALTH;   // power = max HP → heal(0.1) = 10% HP
@@ -551,7 +551,6 @@ public class WarriorSkills {
         spell.target.type = Spell.Target.Type.FROM_TRIGGER;
 
         var trigger = SpellBuilder.Triggers.roll();
-        trigger.chance = 0.5F;
         trigger.target_override = Spell.Trigger.TargetSelector.CASTER;
         spell.passive.triggers = List.of(trigger);
 
@@ -560,7 +559,7 @@ public class WarriorSkills {
         impact.visuals = SkillsCommon.leechImpactParticles();
         spell.impacts = List.of(impact);
 
-        SpellBuilder.Cost.cooldown(spell, 5F);
+        SpellBuilder.Cost.cooldown(spell, 10F);
 
         return new Skills.Entry(id, spell, title, description, EnumSet.of(Skills.Category.WARRIOR));
     }

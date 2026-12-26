@@ -2,36 +2,25 @@
   "school": "spell_power:physical_ranged",
   "range": 0.0,
   "tier": 1,
-  "tooltip": {
-    "show_activation": false
-  },
-  "type": "PASSIVE",
-  "passive": {
-    "triggers": [
-      {
-        "type": "SPELL_CAST",
-        "chance": 0.4,
-        "spell": {
-          "id": "archers:magic_arrow"
-        }
-      }
-    ]
-  },
-  "impacts": [
+  "type": "MODIFIER",
+  "modifiers": [
     {
-      "action": {
-        "type": "COOLDOWN",
-        "apply_to_caster": true,
-        "cooldown": {
-          "actives": {
-            "id": "archers:magic_arrow",
-            "duration_multiplier": 0.0
+      "spell_pattern": "archers:magic_arrow",
+      "mutate_impacts": "APPEND",
+      "impacts": [
+        {
+          "action": {
+            "type": "COOLDOWN",
+            "apply_to_caster": true,
+            "cooldown": {
+              "actives": {
+                "id": "archers:magic_arrow",
+                "duration_add": -20.0
+              }
+            }
           }
         }
-      }
+      ]
     }
-  ],
-  "cost": {
-    "durability": 0
-  }
+  ]
 }

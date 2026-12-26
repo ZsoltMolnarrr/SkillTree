@@ -7,14 +7,12 @@
     "triggers": [
       {
         "type": "SPELL_CAST",
-        "chance": 0.5,
         "spell": {
           "id": "wizards:arcane_blink"
         }
       },
       {
         "type": "SPELL_CAST",
-        "chance": 0.5,
         "spell": {
           "id": "wizards:arcane_evocation"
         }
@@ -84,7 +82,7 @@
   "cost": {
     "durability": 0,
     "cooldown": {
-      "duration": 15.0
+      "duration": 20.0
     }
   }
 }

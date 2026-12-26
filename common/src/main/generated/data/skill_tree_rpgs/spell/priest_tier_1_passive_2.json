@@ -8,7 +8,6 @@
       {
         "target_override": "CASTER",
         "type": "SPELL_IMPACT_SPECIFIC",
-        "chance": 0.5,
         "spell": {
           "type": "ACTIVE"
         },
@@ -27,7 +26,7 @@
         "type": "STATUS_EFFECT",
         "status_effect": {
           "effect_id": "skill_tree_rpgs:incanter_cadence",
-          "duration": 8.0,
+          "duration": 5.0,
           "amplifier": 1,
           "amplifier_cap": 2,
           "apply_mode": "ADD"

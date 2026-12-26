@@ -105,7 +105,7 @@ public class SkillEffects {
                     )
             )
     ));
-    public static final float FIRE_VULNERABILITY_MULTIPLIER = 0.05F;
+    public static final float FIRE_VULNERABILITY_MULTIPLIER = 0.03F;
     public static Effects.Entry FIRE_VULNERABILITY = add(new Effects.Entry(new Identifier(SkillTreeMod.NAMESPACE, "fire_vulnerability"),
             "Fire Vulnerability",
             "Increased damage taken from fire.",
@@ -381,6 +381,16 @@ public class SkillEffects {
                                     EntityAttributeModifier.Operation.MULTIPLY_BASE
                             )
                     )
+            )
+    ));
+
+    /// Stash effect of Eruption (fire tier 3 passive): stacks from hits taken, erupts at 3 stacks.
+    public static Effects.Entry ERUPTION_BUILD_UP = add(new Effects.Entry(new Identifier(SkillTreeMod.NAMESPACE, "eruption_build_up"),
+            "Eruption",
+            "Building up to a fiery explosion.",
+            new CustomStatusEffect(StatusEffectCategory.BENEFICIAL, 0xff6600),
+            new EffectConfig(
+                    List.of()
             )
     ));
 
