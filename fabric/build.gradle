@@ -60,6 +60,8 @@ repositories {
     mavenLocal()
 }
 
+if (file("workspace-runtime.gradle").exists()) { apply from: "workspace-runtime.gradle" } // dev-only class mod runtime
+
 dependencies {
     modImplementation "net.fabricmc:fabric-loader:$rootProject.fabric_loader_version"
     modImplementation "net.fabricmc.fabric-api:fabric-api:$rootProject.fabric_api_version"

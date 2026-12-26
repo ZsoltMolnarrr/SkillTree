@@ -1,0 +1,23 @@
+// Dev-only: loads the RPG Series class mods (+ their hard dependencies) into the SkillTree dev runtime
+// from mavenLocal, as named `dev-shadow` jars (no remap). `transitive = false` keeps each mod's own
+// spell_engine/spell_power off the classpath. Pins must exist in ~/.m2: `./gradlew publishToMavenLocal`
+// from the mod's 1.21.1 branch.
+
+repositories {
+    mavenLocal()
+}
+
+dependencies {
+    // Hard dependencies of the class mods
+    localRuntime("net.rpg_foundation:armor_model_api-fabric:1.0.0+1.21.1:dev-shadow") { transitive = false }
+    localRuntime("net.rpg_series:runes-fabric:1.3.1+1.21.1:dev-shadow") { transitive = false }
+    localRuntime("net.foundation:structure_pool_api-fabric:1.2.0+1.21.1:dev-shadow") { transitive = false }
+    localRuntime("com.github.TheRedBrain:bundle-api-fabric:1.1.0:dev-shadow") { transitive = false } // used by Archers' client code (quiver)
+    modLocalRuntime("maven.modrinth:shield-api:2.1.0-fabric") // JiJ'd by Paladins, absent with transitive = false
+
+    // Class mods
+    localRuntime("net.rpg_series:archers-fabric:3.1.3+1.21.1:dev-shadow") { transitive = false }
+    localRuntime("net.rpg_series:wizards-fabric:3.1.3+1.21.1:dev-shadow") { transitive = false }
+    localRuntime("net.rpg_series:paladins-fabric:3.1.3+1.21.1:dev-shadow") { transitive = false }
+    localRuntime("net.rpg_series:rogues-fabric:3.1.3+1.21.1:dev-shadow") { transitive = false }
+}

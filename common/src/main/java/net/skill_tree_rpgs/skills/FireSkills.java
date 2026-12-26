@@ -310,14 +310,17 @@ public class FireSkills {
         return new Skills.Entry(id, spell, title, description, EnumSet.of(Skills.Category.FIRE));
     }
 
-    public static final int FIRE_VULNERABILITY_DURATION = 8; // seconds
+    public static final int FIRE_VULNERABILITY_DURATION = 8; // seconds (Flame Trap)
+    /// Shared by every source of Fire Vulnerability: an ADD with a lower cap would clamp
+    /// stacks applied by another source back down.
+    public static final int FIRE_VULNERABILITY_AMPLIFIER_CAP = 7; // 8 stacks
 
     public static final Skills.Entry fire_tier_1_passive_1 = add(fire_tier_1_passive_1());
     private static Skills.Entry fire_tier_1_passive_1() {
         var id = Identifier.of(NAMESPACE, "fire_tier_1_passive_1");
         var effect = SkillEffects.FIRE_VULNERABILITY;
         var title = "Scorching Flames";
-        var description = "Fire spell impacts have {trigger_chance} chance to apply Fire Vulnerability. Increasing damage taken from fire spells by "
+        var description = "Fire spell impacts apply Fire Vulnerability. Increasing damage taken from fire spells by "
                 + Skills.bakedPercent(SkillEffects.FIRE_VULNERABILITY_MULTIPLIER)
                 + ", stacking up to {effect_amplifier_cap} times, lasting {effect_duration} sec.";
 
@@ -327,10 +330,10 @@ public class FireSkills {
 
         spell.target.type = Spell.Target.Type.FROM_TRIGGER;
 
-        var trigger = SpellBuilder.Triggers.activeSpellHit(0.5F, "fire");
+        var trigger = SpellBuilder.Triggers.activeSpellHit(1F, "fire");
         spell.passive.triggers = List.of(trigger);
 
-        var impact = SpellBuilder.Impacts.effectAdd(effect.id.toString(), FIRE_VULNERABILITY_DURATION, 1, 4);
+        var impact = SpellBuilder.Impacts.effectAdd(effect.id.toString(), 5, 1, FIRE_VULNERABILITY_AMPLIFIER_CAP);
         impact.visuals = Fx.Visuals.of(
                 ParticleGroupBuilder.of(SpellEngineParticles.flame_medium_a)
                         .batch(b -> b.shape(ParticleGroup.Shape.PIPE).count(5).speed(0.1F, 0.3F).verticalOrigin(Batches.FEET)),
@@ -339,6 +342,9 @@ public class FireSkills {
         );
         impact.sound = new Sound("wizards:fire_scorch_impact");
         spell.impacts = List.of(impact);
+
+        // Throttle, so channels and clouds (many hits per second) don't stack it up instantly.
+        SpellBuilder.Cost.cooldown(spell, 0.5F);
 
         return new Skills.Entry(id, spell, title, description, EnumSet.of(Skills.Category.FIRE));
     }
@@ -417,7 +423,7 @@ public class FireSkills {
                         .batch(b -> b.shape(ParticleGroup.Shape.SPHERE).count(15).speed(0.15F, 0.2F))
         );
         damage.sound = new Sound(SpellEngineSounds.GENERIC_FIRE_IMPACT_3.id());
-        var debuff = SpellBuilder.Impacts.effectAdd(effect.id.toString(), FIRE_VULNERABILITY_DURATION, 1, 4);
+        var debuff = SpellBuilder.Impacts.effectAdd(effect.id.toString(), FIRE_VULNERABILITY_DURATION, 1, FIRE_VULNERABILITY_AMPLIFIER_CAP);
         spell.impacts = List.of(damage, debuff);
 
         var area_impact = new Spell.AreaImpact();
@@ -460,24 +466,63 @@ public class FireSkills {
     private static Skills.Entry fire_tier_3_passive_1() {
         var id = Identifier.of(NAMESPACE, "fire_tier_3_passive_1");
         var title = "Eruption";
-        var description = "Taking damage has {trigger_chance} chance to cause a strong explosion, dealing {damage} damage to nearby enemies.";
+        var stacks = 3;
+        var cooldown = 8F;
+        var description = "Taking damage builds up Eruption. At " + stacks
+                + " stacks, you cause a strong explosion, dealing {damage} damage to nearby enemies. Can erupt once every "
+                + (int) cooldown + " sec.";
         var radius = 5F;
+        var effect = SkillEffects.ERUPTION_BUILD_UP;
 
         var spell = SpellBuilder.createSpellPassive();
         spell.school = SpellSchools.FIRE;
-        spell.range = radius;
+        spell.range = 0;
+        spell.target.type = Spell.Target.Type.FROM_TRIGGER;
 
-        var trigger = SpellBuilder.Triggers.damageTaken();
-        trigger.chance = 0.5F;
-        spell.passive.triggers = List.of(trigger);
+        // Build-up: every incoming hit (PRE stage) adds a stack of the stash effect to the caster.
+        // Stashes are evaluated before passives within one event, so building on PRE and erupting on
+        // POST lets the 3rd hit erupt in the same tick.
+        var buildUp = SpellBuilder.Triggers.damageIncoming();
+        buildUp.target_override = Spell.Trigger.TargetSelector.CASTER;
+        spell.passive.triggers = List.of(buildUp);
 
-        spell.release.sound = new Sound("wizards:fire_meteor_impact");
+        // Eruption: once enough stacks are stashed, the next damage taken (POST) consumes them.
+        var erupt = SpellBuilder.Triggers.damageTaken();
+        erupt.target_override = Spell.Trigger.TargetSelector.CASTER;
+        SpellBuilder.Deliver.stash(spell, effect.id.toString(), 10F, erupt);
+        spell.deliver.stash_effect.stacking = true;
+        spell.deliver.stash_effect.amplifier = stacks - 1; // stack cap
+        spell.deliver.stash_effect.consume = stacks;
+        spell.deliver.stash_effect.consume_any_stacks = false;
 
-        spell.target.type = Spell.Target.Type.AREA;
-        spell.target.area = new Spell.Target.Area();
-        spell.target.area.distance_dropoff = Spell.Target.Area.DropoffCurve.SQUARED;
+        // Stash impacts run centered on the caster: damage only through the area impact (never on
+        // the caster itself), while the cooldown impact runs once, on the caster.
+        var damage = SpellBuilder.Impacts.damage(0.75F, 1.2F);
+        damage.action.allow_on_center_target = false;
+        damage.visuals = Fx.Visuals.of(
+                ParticleGroupBuilder.of(SpellEngineParticles.flame_medium_b)
+                        .batch(b -> b.shape(ParticleGroup.Shape.SPHERE).count(25).speed(0.15F, 0.2F))
+        );
+        damage.sound = new Sound(SpellEngineSounds.GENERIC_FIRE_IMPACT_2.id());
 
-        spell.release.visuals = Fx.Visuals.of(
+        // Stash firing doesn't start the passive's cooldown, so set it explicitly. While the passive
+        // is cooling down it is skipped, so no stacks build up either. duration_add is in ticks.
+        var recharge = new Spell.Impact();
+        recharge.action = new Spell.Impact.Action();
+        recharge.action.type = Spell.Impact.Action.Type.COOLDOWN;
+        recharge.action.apply_to_caster = true;
+        recharge.action.cooldown = new Spell.Impact.Action.Cooldown();
+        recharge.action.cooldown.passives = new Spell.Impact.Action.Cooldown.Modify();
+        recharge.action.cooldown.passives.id = id.toString();
+        recharge.action.cooldown.passives.duration_add = cooldown * 20F;
+
+        spell.impacts = List.of(damage, recharge);
+
+        var area = new Spell.AreaImpact();
+        area.radius = radius;
+        area.area.distance_dropoff = Spell.Target.Area.DropoffCurve.SQUARED;
+        area.execute_action_type = Spell.Impact.Action.Type.DAMAGE;
+        area.visuals = Fx.Visuals.of(
                 SpellBuilder.Particles.area(SpellEngineParticles.area_effect_609.id())
                         .appearance(a -> a.scale(radius).color(FIRE_MAGIC_COLOR.toRGBA())),
                 ParticleGroupBuilder.of("lava")
@@ -487,16 +532,8 @@ public class FireSkills {
                 ParticleGroupBuilder.of("flame")
                         .batch(b -> b.shape(ParticleGroup.Shape.CIRCLE).count(15).speed(0.2F, 0.2F).verticalOrigin(Batches.FEET))
         );
-
-        var damage = SpellBuilder.Impacts.damage(0.5F, 1.2F);
-        damage.visuals = Fx.Visuals.of(
-                ParticleGroupBuilder.of(SpellEngineParticles.flame_medium_b)
-                        .batch(b -> b.shape(ParticleGroup.Shape.SPHERE).count(25).speed(0.15F, 0.2F))
-        );
-        damage.sound = new Sound(SpellEngineSounds.GENERIC_FIRE_IMPACT_2.id());
-        spell.impacts = List.of(damage);
-
-        SpellBuilder.Cost.cooldown(spell, 5F);
+        area.sound = new Sound("wizards:fire_meteor_impact");
+        spell.area_impact = area;
 
         return new Skills.Entry(id, spell, title, description, EnumSet.of(Skills.Category.FIRE));
     }
